@@ -147,60 +147,92 @@
     dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
   }
 
+  /* Kontaktný formulár cez FormSubmit (https://formsubmit.co) — AJAX, návštevník zostane na stránke.
+     Ochrana: skryté pole _honey, časová pasca (min. 3 s po načítaní), validácia, blokovanie dvojitého odoslania. */
   document.querySelectorAll("form.contact-form").forEach(function (form) {
     var status = form.querySelector(".form-status");
     var button = form.querySelector("button[type=submit]");
-    /* Netlify Forms funguje len na Netlify. Inde (napr. GitHub Pages) pripravíme e-mail
-       s vyplnenou správou pre marekbartal59@gmail.com (mailto), nič sa neposiela potichu. */
     var MAIL_TO = "marekbartal59@gmail.com";
-    var onNetlify = /\.netlify\.app$/i.test(location.hostname) || !!window.MAREK_FORM_NETLIFY;
-    function addLink(parent, href, label, external) {
+    var MIN_MS = 3000, COOLDOWN_MS = 15000, TIMEOUT_MS = 20000;
+    var loadedAt = Date.now(), lastOk = 0, sending = false;
+    function attr(n) { return form.getAttribute(n) || ""; }
+    function setStatus(cls, text) {
+      status.className = "form-status" + (cls ? " " + cls : "");
+      status.textContent = text;
+    }
+    function addLink(href, label, external) {
       var a = document.createElement("a");
       a.href = href; a.textContent = label;
       if (external) { a.target = "_blank"; a.rel = "noopener"; }
-      parent.appendChild(document.createTextNode(" "));
-      parent.appendChild(a);
+      status.appendChild(document.createTextNode(" "));
+      status.appendChild(a);
     }
-    function sendByMail() {
-      var f = form.elements;
-      var name = (f["name"].value || "").trim();
-      var email = (f["email"].value || "").trim();
-      var msg = (f["message"].value || "").trim();
-      var subject = (form.getAttribute("data-mail-subject") || "Web") + " " + name;
+    /* záloha len pri chybe: pripravený e-mail (mailto / Gmail) */
+    function showFallback(name, email, msg) {
+      var subject = attr("data-mail-subject") + " " + name;
       var body = msg + "\n\n— " + name + " (" + email + ")";
       var q = "subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      var mailto = "mailto:" + MAIL_TO + "?" + q;
-      var gmail = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(MAIL_TO) + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      status.className = "form-status is-ok";
-      status.textContent = form.getAttribute("data-mail-ok") || "";
-      addLink(status, mailto, form.getAttribute("data-mail-open") || MAIL_TO, false);
-      addLink(status, gmail, form.getAttribute("data-mail-gmail") || "Gmail", true);
-      window.location.href = mailto;
+      setStatus("is-err", attr("data-err"));
+      addLink("mailto:" + MAIL_TO + "?" + q, attr("data-mail-open") || MAIL_TO, false);
+      addLink("https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(MAIL_TO) + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body), attr("data-mail-gmail") || "Gmail", true);
     }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (sending) { return; }
       if (!form.checkValidity()) { form.reportValidity(); return; }
-      var hp = form.querySelector("[name=bot-field]");
-      if (hp && hp.value) { return; }
-      if (!onNetlify) { sendByMail(); return; }
-      status.className = "form-status";
-      status.textContent = form.getAttribute("data-sending") || "";
-      button.disabled = true;
-      fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams(new FormData(form)).toString()
-      }).then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
+      var name = form.elements["name"].value.trim();
+      var email = form.elements["email"].value.trim();
+      var msg = form.elements["message"].value.trim();
+      var honey = form.elements["_honey"] ? form.elements["_honey"].value : "";
+      if (honey) {
+        /* bot: tvárime sa, že sa podarilo, nič neposielame */
+        setStatus("is-ok", attr("data-ok"));
         form.reset();
-        status.className = "form-status is-ok";
-        status.textContent = form.getAttribute("data-ok");
-        var thanks = form.getAttribute("action");
-        if (thanks) { window.location.assign(thanks); }
+        return;
+      }
+      if (name.length < 1 || name.length > 100 || msg.length < 5 || msg.length > 3000 || email.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        setStatus("is-err", attr("data-invalid"));
+        return;
+      }
+      var now = Date.now();
+      if (now - loadedAt < MIN_MS || now - lastOk < COOLDOWN_MS) {
+        setStatus("is-err", attr("data-wait"));
+        return;
+      }
+      sending = true;
+      button.disabled = true;
+      setStatus("", attr("data-sending"));
+      var payload = {
+        name: name,
+        email: email,
+        message: msg,
+        _replyto: email,
+        _subject: attr("data-subject") + name,
+        _template: "table",
+        _captcha: "false",
+        _honey: ""
+      };
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = ctrl ? window.setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS) : null;
+      fetch(attr("data-ajax"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (res) {
+        return res.json().then(function (d) { return { ok: res.ok, d: d }; }, function () { return { ok: res.ok, d: null }; });
+      }).then(function (x) {
+        if (!(x.ok && x.d && String(x.d.success) === "true")) { throw new Error("FormSubmit"); }
+        lastOk = Date.now();
+        form.reset();
+        setStatus("is-ok", attr("data-ok"));
       }).catch(function () {
-        status.className = "form-status is-err";
-        status.textContent = form.getAttribute("data-err");
-      }).then(function () { button.disabled = false; });
+        showFallback(name, email, msg);
+      }).then(function () {
+        if (timer) { window.clearTimeout(timer); }
+        sending = false;
+        button.disabled = false;
+      });
     });
   });
 })();
