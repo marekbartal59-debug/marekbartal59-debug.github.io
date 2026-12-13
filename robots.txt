@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://marekbartal59-debug.github.io/sitemap.xml
