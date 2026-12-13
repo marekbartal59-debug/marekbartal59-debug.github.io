@@ -132,8 +132,8 @@
         state.count = parseInt(btn.getAttribute("data-count"), 10) || 4;
         state.title = btn.getAttribute("data-title") || "";
         titleEl.textContent = state.title;
-        lulu.href = btn.getAttribute("data-lulu") || "#";
-        payhip.href = btn.getAttribute("data-payhip") || "#";
+        lulu.href = btn.getAttribute("data-lulu") || "#knihy";
+        payhip.href = btn.getAttribute("data-payhip") || "#knihy";
         show(0);
         if (dialog.showModal) dialog.showModal();
       });
