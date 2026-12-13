@@ -150,9 +150,39 @@
   document.querySelectorAll("form.contact-form").forEach(function (form) {
     var status = form.querySelector(".form-status");
     var button = form.querySelector("button[type=submit]");
+    /* Netlify Forms funguje len na Netlify. Inde (napr. GitHub Pages) pripravíme e-mail
+       s vyplnenou správou pre marekbartal59@gmail.com (mailto), nič sa neposiela potichu. */
+    var MAIL_TO = "marekbartal59@gmail.com";
+    var onNetlify = /\.netlify\.app$/i.test(location.hostname) || !!window.MAREK_FORM_NETLIFY;
+    function addLink(parent, href, label, external) {
+      var a = document.createElement("a");
+      a.href = href; a.textContent = label;
+      if (external) { a.target = "_blank"; a.rel = "noopener"; }
+      parent.appendChild(document.createTextNode(" "));
+      parent.appendChild(a);
+    }
+    function sendByMail() {
+      var f = form.elements;
+      var name = (f["name"].value || "").trim();
+      var email = (f["email"].value || "").trim();
+      var msg = (f["message"].value || "").trim();
+      var subject = (form.getAttribute("data-mail-subject") || "Web") + " " + name;
+      var body = msg + "\n\n— " + name + " (" + email + ")";
+      var q = "subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      var mailto = "mailto:" + MAIL_TO + "?" + q;
+      var gmail = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(MAIL_TO) + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      status.className = "form-status is-ok";
+      status.textContent = form.getAttribute("data-mail-ok") || "";
+      addLink(status, mailto, form.getAttribute("data-mail-open") || MAIL_TO, false);
+      addLink(status, gmail, form.getAttribute("data-mail-gmail") || "Gmail", true);
+      window.location.href = mailto;
+    }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
+      var hp = form.querySelector("[name=bot-field]");
+      if (hp && hp.value) { return; }
+      if (!onNetlify) { sendByMail(); return; }
       status.className = "form-status";
       status.textContent = form.getAttribute("data-sending") || "";
       button.disabled = true;
