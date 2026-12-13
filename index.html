@@ -769,15 +769,16 @@
           <a href="https://x.com/vidovanydubovce" target="_blank" rel="noopener">X @vidovanydubovce</a>
         </div>
 
-        <form id="kontaktny-formular" class="contact-form" action="/dakujem" name="kontakt-sk" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-ok="Ďakujem! Správu som dostal a čoskoro odpíšem." data-err="Správu sa nepodarilo odoslať. Skúste to prosím znova alebo mi napíšte e-mail." data-sending="Odosielam…" data-mail-ok="Otvorila sa vaša e-mailová aplikácia s pripravenou správou — stačí ju odoslať. Ak sa nič neotvorilo, použite jeden z odkazov:" data-mail-open="Otvoriť v e-mailovej aplikácii" data-mail-gmail="Otvoriť v Gmaile" data-mail-subject="Web marekbartal – správa od">
+        <form id="kontaktny-formular" class="contact-form" action="https://formsubmit.co/vidovanyduboovce@gmail.com" method="POST" data-ajax="https://formsubmit.co/ajax/vidovanyduboovce@gmail.com" data-ok="Ďakujem, správa bola odoslaná. Ozvem sa čo najskôr." data-err="Správu sa nepodarilo odoslať. Skúste to prosím znova, alebo mi napíšte e-mail:" data-sending="Odosielam…" data-wait="Prosím, počkajte chvíľu a skúste to znova." data-invalid="Vyplňte prosím meno, platný e-mail a správu (aspoň 5 znakov)." data-subject="Nová správa z webu – " data-mail-open="Otvoriť v e-mailovej aplikácii" data-mail-gmail="Otvoriť v Gmaile" data-mail-subject="Web marekbartal – správa od">
           <h3>Napíšte mi cez formulár</h3>
-          <input type="hidden" name="form-name" value="kontakt-sk">
-          <input type="hidden" name="subject" value="Web marekbartal: nová správa (%{formName})">
-          <p class="hp" hidden><label>Nevyplňujte / Do not fill: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+          <input type="hidden" name="_subject" value="Nová správa z webu marekbartal">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_next" value="https://marekbartal59-debug.github.io/dakujem.html">
+          <div class="hp" aria-hidden="true"><input type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
           <div class="field"><label for="cf-name-sk">Meno</label><input id="cf-name-sk" type="text" name="name" required autocomplete="name" maxlength="100"></div>
           <div class="field"><label for="cf-email-sk">E-mail</label><input id="cf-email-sk" type="email" name="email" required autocomplete="email" maxlength="150"></div>
-          <div class="field"><label for="cf-msg-sk">Správa</label><textarea id="cf-msg-sk" name="message" rows="5" required maxlength="3000"></textarea></div>
-          <p class="form-consent">Odoslaním formulára súhlasíte so spracovaním údajov na odpoveď na vašu správu. Podrobnosti v <a href="ochrana-udajov.html">ochrane osobných údajov</a>.</p>
+          <div class="field"><label for="cf-msg-sk">Správa</label><textarea id="cf-msg-sk" name="message" rows="5" required minlength="5" maxlength="3000"></textarea></div>
+          <p class="form-consent">Odoslaním formulára súhlasíte so spracovaním údajov na odpoveď na vašu správu; správa sa odošle cez službu FormSubmit. Podrobnosti v <a href="ochrana-udajov.html">ochrane osobných údajov</a>.</p>
           <button class="btn" type="submit">Odoslať správu</button>
           <p class="form-status" role="status" aria-live="polite"></p>
         </form>
