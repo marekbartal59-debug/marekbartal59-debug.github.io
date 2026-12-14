@@ -1213,3 +1213,15 @@ p { margin: 0 0 0.85rem; }
 /* Väčšie plochy na ťuknutie pre odkazy v pätičke a formulári (mobil) + odkazy v stave formulára */
 .footer a { display: inline-block; padding: 0.5rem 0; }
 .form-status a { display: inline-block; margin: 0.25rem 0.6rem 0.25rem 0; padding: 0.35rem 0; }
+
+/* Novinky – propagačné obrázky (14. 12. 2026) */
+.promo-gallery { grid-template-columns: 1fr; }
+.promo-gallery figure a { display: block; }
+.promo-gallery figure img {
+  height: auto;
+  object-fit: contain;
+  background: var(--bg-elev);
+}
+@media (min-width: 700px) {
+  .promo-gallery { grid-template-columns: 1fr 1fr; }
+}
